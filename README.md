@@ -1,1 +1,1 @@
-# Mini-SOC-Automated-Threat-Detection-Incident-Response-System
+# Mini SOC :- Automated Threat Detection Incident Response System
