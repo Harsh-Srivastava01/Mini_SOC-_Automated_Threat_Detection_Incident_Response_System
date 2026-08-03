@@ -2,13 +2,15 @@ import mysql.connector
 import os
 
 def get_db_connection():
-    """Returns a direct relational connection handle to our MySQL container."""
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "127.0.0.1"),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", "password123"),
-        database=os.getenv("DB_NAME", "mini_soc")
+        database=os.getenv("DB_NAME", "mini_soc"),
+        auth_plugin='mysql_native_password',
+        ssl_disabled=True
     )
+    """Returns a direct relational connection handle to our MySQL container."""
 
 def init_db():
     """Constructs the SQL database structure required to map auto-blocked addresses."""

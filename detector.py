@@ -29,9 +29,12 @@ def monitor_logs():
         match = ssh_failed_pattern.search(line)
         if match:
             attacker_ip = match.group(1)
-            current_time = time.time()
+            #current_time = time.time()
+            if attacker_ip in ["127.0.0.1", "172.31.13.78"]:
+                continue
             
             # Register current failure state occurrence
+            current_time = time.time()
             failure_tracker[attacker_ip].append(current_time)
             
             # Maintenance Step: Prune historical failures older than our 60-second window constraint

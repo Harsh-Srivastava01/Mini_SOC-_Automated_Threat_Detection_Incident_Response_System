@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-SOC Security Monitoring Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .card { background-color: #1e293b; border: 1px solid #334155; }
+        .table { color: #e2e8f0; }
+        .table-dark { --bs-table-bg: #0f172a; }
+        .badge-blocked { background-color: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="text-danger fw-bold">🛡️ Mini-SOC Autonomous SIEM/SOAR</h1>
+            <span class="badge bg-success p-2">SIEM ENGINE: ONLINE</span>
+        </div>
+        <div class="card p-4 shadow">
+            <h3 class="card-title text-warning mb-3">Live Network Firewall Isolation Log</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Incident ID</th>
+                            <th>Attacker Source IP</th>
+                            <th>Attack Vector Signature</th>
+                            <th>Detection Timestamp</th>
+                            <th>Mitigation Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alerts-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function fetchAlerts() {
+            try {
+                const response = await fetch('/api/alerts');
+                const data = await response.json();
+                const tbody = document.getElementById('alerts-table-body');
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No active network threats isolated yet.</td></tr>';
+                    return;
+                }
+                data.forEach(alert => {
+                    const row = `<tr>
+                        <td><strong>#${alert.id}</strong></td>
+                        <td class="text-danger font-monospace">${alert.attacker_ip}</td>
+                        <td><span class="badge bg-warning text-dark">${alert.attack_type}</span></td>
+                        <td>${alert.timestamp}</td>
+                        <td><span class="badge badge-blocked">${alert.status}</span></td>
+                    </tr>`;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+            } catch (error) {
+                console.error('Error streaming interface logs metrics:', error);
+            }
+        }
+        setInterval(fetchAlerts, 3000);
+        window.onload = fetchAlerts;
+    </script>
+</body>
+</html>
